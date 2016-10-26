@@ -25,4 +25,7 @@ On startup Transformer tries to read some configuration from a section of type '
 |-
 | vendor_patterns || UCI list of strings || no || (none)
 | A list of vendor extension patterns that should be loaded by Transformer. These are [[standard Lua patterns|http://www.lua.org/manual/5.1/manual.html#5.4.1]]. The default behaviour is to only allow Technicolor vendor extensions (X_000E50). All other vendor extensions will not be shown in the datamodel, unless specified in this whitelist.
+|-
+| unhide_patterns || UCI list of strings || no || (none)
+| A list of datamodel path patterns that must not be hidden by Transformer. This can be used to unhide either entire object types or specific parameters. These are [[standard Lua patterns|http://www.lua.org/manual/5.1/manual.html#5.4.1]].
 |}
