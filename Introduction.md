@@ -14,7 +14,13 @@ As described in the specification the protocol is intended to be used for the fo
 
 ## Protocol Overview
 
-Communication between CPE and ACS primarily happens using RPCs encoded in SOAP over HTTP(S).
+Communication between CPE and ACS primarily happens using RPCs encoded in SOAP over HTTP(S). Most of the time it's the CPE who decides to contact the ACS (because of a periodic timer expiring, an earlier configured timestamp is reached, a notification needs to be delivered, ...) but the ACS can trigger a CPE by means of a _Connection Request_ to setup a new connection.
+
+When a connection with the ACS is established by the CPE it will initiate a new session by sending an _Inform_ RPC to the ACS, who will acknowledge it with an _InformResponse_ message. After that additional RPCs can be invoked.
+
+Some often used RPCs are:
 
 
 # Datamodels
+
+# Transformer
