@@ -101,6 +101,25 @@ In the formal XML description of the data model there are many more attributes a
 
 There are two aspects of addressing: first there's how the instances of a multi-instance objecttype are addressed; second there's how paths in the (instantiated) data model are interpreted.
 
+Instances of a multi-instance objecttype are primarily assigned an object index (or instance number), starting from 1 for the first object under a specific parent object and ever increasing. As long as an object exists it must keep the same instance number, even across reboots of the device. If an object disappears or is deleted its index will also disappear. This can leave a hole in the numbering. For example, the _Device.IP.Interface.{i}.IPv4Address.{i}._ objecttype could have the following instantiated objects at a certain moment:
+* _Device.IP.Interface.1.IPv4Address.1._
+* _Device.IP.Interface.1.IPv4Address.2._
+* _Device.IP.Interface.2.IPv4Address.4._
+* _Device.IP.Interface.3.IPv4Address.1._
 
+The downside of instance numbers is that an ACS can't a priori know which object instance has which number. That makes it difficult to create efficient generic provisioning scripts which leads to additional requirements for CPE vendors to implement some kind of "fixed" or "predictable" instance numbering. For example, one service provider wants the LAN interface to be on index 1 and the WAN interface on index 2; another service provider wants it the other way around... This has lead to the introduction of alias-based addressing: most multi-instance objecttypes get a writable _Alias_ parameter and the value of this parameter can be used as instance identifier. For example, the four data model paths from the previous paragraph might also be written as:
+* _Device.IP.Interface.[lan].IPv4Address.[private10]._
+* _Device.IP.Interface.[lan].IPv4Address.[private192]._
+* _Device.IP.Interface.[wan-data].IPv4Address.[ppp]._
+* _Device.IP.Interface.[wan-voice].IPv4Address.[cpe-5903]._
+
+The two types of instance identifiers - instance numbers and instance aliases - can be mixed freely in one path. Which brings us seamlessly to the various ways a path is interpreted. There are two main categories of paths: exact and partial.
+* Exact paths always address a specific parameter of a specific object. When performing a _GetParameterValues_ RPC on such a path the value of exactly that parameter is returned. Example: _Device.IP.Interface.1.IPv4Address.1.IPAddress_
+* A partial path always ends with a dot _._ and addresses the subtree starting at the given path, the objecttype or the given object instance. Examples:
+
+    * A _GetParameterValues_ RPC on _Device.IP.Interface._ will return all parameters of all _Interface_ instances and their _IPv4Address_ child instances.
+    * A _GetParameterValues_ RPC on _Device.IP.Interface.1._ will return all parameters of that specific _Interface_ instance and all its _IPv4Address_ child instances.
+    * An _AddObject_ RPC on _Device.IP.Interface.[lan].IPv4Address._ will create a new _IPv4Address_ instance on that particular _Interface_ object instance.
+    * Similarly a _DeleteObject_ RPC on _Device.IP.Interface.[lan].IPv4Address.1._ will remove that particular _IPv4Address_ object instance.
 
 # OpenWrt/LEDE and Transformer
