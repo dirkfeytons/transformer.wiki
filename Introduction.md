@@ -3,7 +3,7 @@ A brief introduction to why Transformer was created and define some terminology 
 # TR-069
 ## Description
 
-[Broadband Forum](https://www.broadband-forum.org/) defined a protocol for network service providers to remotely manage deployed network devices (CPEs) from an Auto-Configuration Server (ACS). This protocol is described in Technical Report 069, or TR-069 for short. Several versions have been released; the latest one (Amendment 5 at the time of writing) can be [downloaded](https://www.broadband-forum.org/technical/download/TR-069.pdf) from the BBF website.
+[Broadband Forum](https://www.broadband-forum.org/) defined a protocol for network service providers to remotely manage deployed network devices (CPEs) from an Auto-Configuration Server (ACS). This protocol, named CPE WAN Management Protocol (CWMP), is described in Technical Report 069, or TR-069 for short. Several versions have been released; the latest one (Amendment 5 at the time of writing) can be [downloaded](https://www.broadband-forum.org/technical/download/TR-069.pdf) from the BBF website.
 
 As described in the specification the protocol is intended to be used for the following 
 * Auto-configuration and dynamic service provisioning
@@ -116,10 +116,22 @@ The downside of instance numbers is that an ACS can't a priori know which object
 The two types of instance identifiers - instance numbers and instance aliases - can be mixed freely in one path. Which brings us seamlessly to the various ways a path is interpreted. There are two main categories of paths: exact and partial.
 * Exact paths always address a specific parameter of a specific object. When performing a _GetParameterValues_ RPC on such a path the value of exactly that parameter is returned. Example: _Device.IP.Interface.1.IPv4Address.1.IPAddress_
 * A partial path always ends with a dot _._ and addresses the subtree starting at the given path, the objecttype or the given object instance. Examples:
-
     * A _GetParameterValues_ RPC on _Device.IP.Interface._ will return all parameters of all _Interface_ instances and their _IPv4Address_ child instances.
     * A _GetParameterValues_ RPC on _Device.IP.Interface.1._ will return all parameters of that specific _Interface_ instance and all its _IPv4Address_ child instances.
     * An _AddObject_ RPC on _Device.IP.Interface.[lan].IPv4Address._ will create a new _IPv4Address_ instance on that particular _Interface_ object instance.
     * Similarly a _DeleteObject_ RPC on _Device.IP.Interface.[lan].IPv4Address.1._ will remove that particular _IPv4Address_ object instance.
 
 # OpenWrt/LEDE and Transformer
+
+Knowing all of the above how can TR-069 be implemented on a device running [OpenWrt](https://openwrt.org/) or [LEDE](https://lede-project.org/)? A 'cwmpd' daemon will firstly have to implement the protocol itself. Secondly one of the standardized data models will have to be implemented. More specifically:
+* The semantics of a data model have to adhere to what's described in TR-069 and TR-106.
+* The various objecttypes and parameters have to be mapped to the actual data of the device. On OpenWrt/LEDE this means:
+    * UCI files in `/etc/config/` for the persistent configuration.
+    * UCI files in `/var/state/` for some runtime state.
+    * ubus for runtime state, statistics and events.
+    * Typical generic Linux sources of information like `/proc/`, `/sys/`, `/dev/`, ...
+    * ...
+
+Instead of implemmenting the data model in the cwmpd daemon it seems more useful to do this in a separate daemon so it can be reused by other clients, for example the web interface.
+
+Transformer is exactly that: a daemon that provides a data model mapping framework primarily targeting TR-069. While it provides support for accessing UCI and ubus this is not part of the core and as such Transformer can easily be run on non-OpenWrt/LEDE devices.
