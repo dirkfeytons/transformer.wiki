@@ -132,6 +132,6 @@ Knowing all of the above how can TR-069 be implemented on a device running [Open
     * Typical generic Linux sources of information like `/proc/`, `/sys/`, `/dev/`, ...
     * ...
 
-Instead of implemmenting the data model in the cwmpd daemon it seems more useful to do this in a separate daemon so it can be reused by other clients, for example the web interface.
+Instead of implementing the data model in the cwmpd daemon it seems more useful to do this in a separate daemon so it can be reused by other clients, for example the web interface.
 
 Transformer is exactly that: a daemon that provides a data model mapping framework primarily targeting TR-069. While it provides support for accessing UCI and ubus this is not part of the core and as such Transformer can easily be run on non-OpenWrt/LEDE devices.
